@@ -133,6 +133,21 @@ function closeAllDrawers() {
     document.getElementById('overlay').classList.remove('active');
 }
 
+function toggleAccordion(el) {
+    el.classList.toggle('active');
+    const plus = el.querySelector('.plus-icon');
+    const minus = el.querySelector('.minus-icon');
+    if (!plus || !minus) return;
+    
+    if(el.classList.contains('active')) {
+        plus.style.display = 'none';
+        minus.style.display = 'block';
+    } else {
+        plus.style.display = 'block';
+        minus.style.display = 'none';
+    }
+}
+
 function handleSearch(query) {
     const resultsEl = document.getElementById('search-results');
     if (!query) {
@@ -161,13 +176,6 @@ function handleSearch(query) {
 // --- ANIMATIONS ---
 function initAnimations() {
     ScrollTrigger.getAll().forEach(t => t.kill());
-
-    if (document.querySelector('.hero-img')) {
-        gsap.to('.hero-img', {
-            yPercent: 30, ease: "none",
-            scrollTrigger: { trigger: ".hero-img", start: "top top", end: "bottom top", scrub: true }
-        });
-    }
 
     const fadeElements = document.querySelectorAll('[data-animate="fade-up"]');
     fadeElements.forEach((el) => {
@@ -232,10 +240,90 @@ function initPageTransitions() {
     });
 }
 
+// --- MARQUEE ---
+function initMarquee() {
+    const marquee = document.querySelector('.marquee-content');
+    if (!marquee) return;
+
+    // Clone content for seamless loop
+    const content = marquee.innerHTML;
+    marquee.innerHTML = content + content + content + content;
+
+    // Add hover pause functionality
+    marquee.addEventListener('mouseenter', () => {
+        marquee.style.animationPlayState = 'paused';
+    });
+    
+    marquee.addEventListener('mouseleave', () => {
+        marquee.style.animationPlayState = 'running';
+    });
+}
+
+// --- SWIPER INITIALIZATION ---
+function initSwipers() {
+    if (typeof Swiper === 'undefined') return;
+
+    // Trending Sliders
+    const trendingContainer = document.getElementById('trending-products-container');
+    if (trendingContainer) {
+        new Swiper('#trending-products-container', {
+            slidesPerView: 1.2,
+            spaceBetween: 20,
+            grabCursor: true,
+            navigation: {
+                nextEl: '.trending-next',
+                prevEl: '.trending-prev',
+            },
+            breakpoints: {
+                768: { slidesPerView: 2.2 },
+                1024: { slidesPerView: 4 }
+            }
+        });
+    }
+
+    // Related Sliders
+    const relatedContainer = document.getElementById('related-products-container');
+    if (relatedContainer) {
+        new Swiper('#related-products-container', {
+            slidesPerView: 1.2,
+            spaceBetween: 20,
+            grabCursor: true,
+            navigation: {
+                nextEl: '.related-next',
+                prevEl: '.related-prev',
+            },
+            breakpoints: {
+                768: { slidesPerView: 2.2 },
+                1024: { slidesPerView: 4 }
+            }
+        });
+    }
+
+    // Product Gallery Swiper
+    const galleryContainer = document.querySelector('.product-gallery-swiper');
+    if (galleryContainer) {
+        new Swiper('.product-gallery-swiper', {
+            slidesPerView: 1,
+            spaceBetween: 10,
+            grabCursor: true,
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true
+            },
+            navigation: {
+                nextEl: '.gallery-next',
+                prevEl: '.gallery-prev',
+            }
+        });
+    }
+}
+
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
     updateCartUI();
     initHeader();
+    initMarquee();
+    initSwipers();
     initPageTransitions();
 });
