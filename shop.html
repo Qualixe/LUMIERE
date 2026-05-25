@@ -95,6 +95,47 @@
         </div>
     </div>
 
+    <div id="filter-drawer" class="side-drawer cart-drawer">
+        <div class="cart-header uppercase-track-sm">
+            <h3>Filters</h3>
+            <button onclick="toggleFilters()"><i data-lucide="x"></i></button>
+        </div>
+        <div class="cart-items">
+            <div style="margin-bottom: 2.5rem;">
+                <h4 class="uppercase-track-sm" style="margin-bottom: 1rem; opacity: 0.6;">Category</h4>
+                <div class="filter-links-vertical">
+                    <button class="filter-btn active" onclick="filterByCategory('All', this)">All Collections</button>
+                    <button class="filter-btn" onclick="filterByCategory('Apparel', this)">Apparel</button>
+                    <button class="filter-btn" onclick="filterByCategory('Beauty', this)">Beauty</button>
+                    <button class="filter-btn" onclick="filterByCategory('Accessories', this)">Accessories</button>
+                    <button class="filter-btn" onclick="filterByCategory('Essentials', this)">Essentials</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2.5rem;">
+                <h4 class="uppercase-track-sm" style="margin-bottom: 1rem; opacity: 0.6;">Sort By</h4>
+                <div class="filter-links-vertical">
+                    <button class="sort-btn active" onclick="sortProducts('newest', this)">Newest Arrivals</button>
+                    <button class="sort-btn" onclick="sortProducts('price-low', this)">Price: Low to High</button>
+                    <button class="sort-btn" onclick="sortProducts('price-high', this)">Price: High to Low</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2.5rem;">
+                <h4 class="uppercase-track-sm" style="margin-bottom: 1rem; opacity: 0.6;">Price Range</h4>
+                <div class="filter-links-vertical">
+                    <button class="price-btn" onclick="filterByPrice(0, 100, this)">Under $100</button>
+                    <button class="price-btn" onclick="filterByPrice(100, 300, this)">$100 - $300</button>
+                    <button class="price-btn" onclick="filterByPrice(300, 1000, this)">Over $300</button>
+                </div>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <button class="btn-primary w-full" onclick="toggleFilters()">Show Results</button>
+            <button class="btn-secondary w-full" style="margin-top: 0.5rem; border: none;" onclick="resetFilters()">Clear All</button>
+        </div>
+    </div>
+
     <main>
         <div class="container" style="padding-bottom: 6rem;">
             <div class="page-header" data-animate="fade-up">
@@ -103,15 +144,12 @@
             </div>
             
             <div class="filters" data-animate="fade-up">
-                <div class="filter-links uppercase-track-sm">
-                    <button class="active">All</button>
-                    <button>Apparel</button>
-                    <button>Beauty</button>
-                    <button>Accessories</button>
+                <div class="uppercase-track-sm" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;" onclick="toggleFilters()">
+                    <i data-lucide="sliders-horizontal" style="width: 16px; height: 16px;"></i>
+                    <span>Filter & Sort</span>
                 </div>
-                <div class="uppercase-track-sm" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                    <span>Sort By</span>
-                    <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+                <div class="uppercase-track-sm text-light" id="product-count">
+                    8 Products
                 </div>
             </div>
 
@@ -162,13 +200,77 @@
     </footer>
 
     <script>
+        let activeCategory = 'All';
+        let activeSort = 'newest';
+        let activePriceRange = null;
+
         document.addEventListener('DOMContentLoaded', () => {
-            const gridEl = document.getElementById('shop-grid');
-            if (gridEl) {
-                gridEl.innerHTML = products.map(p => productCardTemplate(p)).join('');
-                lucide.createIcons();
-            }
+            renderProducts();
         });
+
+        function renderProducts() {
+            const gridEl = document.getElementById('shop-grid');
+            const countEl = document.getElementById('product-count');
+            if (!gridEl) return;
+
+            let filtered = [...products];
+
+            if (activeCategory !== 'All') {
+                filtered = filtered.filter(p => p.category === activeCategory);
+            }
+
+            if (activePriceRange) {
+                filtered = filtered.filter(p => p.price >= activePriceRange.min && p.price <= activePriceRange.max);
+            }
+
+            if (activeSort === 'price-low') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (activeSort === 'price-high') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (activeSort === 'newest') {
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            gridEl.innerHTML = filtered.map(p => productCardTemplate(p)).join('');
+            if (countEl) countEl.innerText = `${filtered.length} Products`;
+            lucide.createIcons();
+        }
+
+        function filterByCategory(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts();
+        }
+
+        function sortProducts(sort, btn) {
+            activeSort = sort;
+            document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts();
+        }
+
+        function filterByPrice(min, max, btn) {
+            if (activePriceRange && activePriceRange.min === min && activePriceRange.max === max) {
+                activePriceRange = null;
+                btn.classList.remove('active');
+            } else {
+                activePriceRange = { min, max };
+                document.querySelectorAll('.price-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            renderProducts();
+        }
+
+        function resetFilters() {
+            activeCategory = 'All';
+            activeSort = 'newest';
+            activePriceRange = null;
+            document.querySelectorAll('.filter-btn, .sort-btn, .price-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.filter-btn').classList.add('active');
+            document.querySelector('.sort-btn').classList.add('active');
+            renderProducts();
+        }
     </script>
 </body>
 </html>

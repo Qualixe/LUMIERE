@@ -203,6 +203,11 @@ h1, h2, h3, .font-serif { font-family: var(--font-serif); font-weight: 400; }
 .filter-links button { color: var(--c-text-light); font-size: 0.75rem; }
 .filter-links button.active { color: var(--c-text); border-bottom: 1px solid var(--c-text); padding-bottom: 0.25rem; }
 
+.filter-links-vertical { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+.filter-links-vertical button { font-size: 0.875rem; color: var(--c-text-light); transition: all 0.3s ease; }
+.filter-links-vertical button:hover { color: var(--c-text); padding-left: 0.5rem; }
+.filter-links-vertical button.active { color: var(--c-text); font-weight: 500; padding-left: 0.5rem; }
+
 .grid-shop { display: grid; grid-template-columns: 1fr; gap: 2rem; row-gap: 3rem; }
 .grid-shop .product-card { width: 100%; }
 

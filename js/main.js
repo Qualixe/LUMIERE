@@ -106,7 +106,20 @@ function toggleCart() {
     
     if(drawer.classList.contains('active')) {
         overlay.classList.add('active');
-    } else if (!document.getElementById('mobile-menu').classList.contains('active') && !document.getElementById('search-drawer').classList.contains('active')) {
+    } else if (!document.getElementById('mobile-menu').classList.contains('active') && !document.getElementById('search-drawer').classList.contains('active') && !document.getElementById('filter-drawer')?.classList.contains('active')) {
+        overlay.classList.remove('active');
+    }
+}
+
+function toggleFilters() {
+    const drawer = document.getElementById('filter-drawer');
+    const overlay = document.getElementById('overlay');
+    if (!drawer) return;
+    drawer.classList.toggle('active');
+    
+    if(drawer.classList.contains('active')) {
+        overlay.classList.add('active');
+    } else if (!document.getElementById('mobile-menu').classList.contains('active') && !document.getElementById('cart-drawer').classList.contains('active') && !document.getElementById('search-drawer').classList.contains('active')) {
         overlay.classList.remove('active');
     }
 }
@@ -115,6 +128,8 @@ function closeAllDrawers() {
     document.getElementById('mobile-menu').classList.remove('active');
     document.getElementById('cart-drawer').classList.remove('active');
     document.getElementById('search-drawer').classList.remove('active');
+    const filterDrawer = document.getElementById('filter-drawer');
+    if (filterDrawer) filterDrawer.classList.remove('active');
     document.getElementById('overlay').classList.remove('active');
 }
 
